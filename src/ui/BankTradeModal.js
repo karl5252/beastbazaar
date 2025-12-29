@@ -29,20 +29,20 @@ export class BankTradeModal extends Modal {
     }
 
     createTradeInterface() {
-        // Instructions
-        const instructions = this.scene.add.text(0, -260,
+        const yOffset = this.isMobile ? -240 : -260;
+        const fontSize = this.isMobile ? '16px' : '20px';
+
+        const instructions = this.scene.add.text(0, yOffset,
             t('bank_trade_instructions') || 'Select animals to exchange with the bank', {
-                fontSize: '20px',
+                fontSize: fontSize,
                 fontFamily: 'Arial',
                 color: '#555555',
                 align: 'center',
-                wordWrap: {width: 800}
+                wordWrap: {width: this.modalWidth - 80}
             }).setOrigin(0.5);
         this.addContent(instructions);
 
         this.createExchangeRatesReference();
-
-        // Create three sections: GIVE, ARROW, RECEIVE
         this.createGiveSection();
         this.createExchangeArrow();
         this.createReceiveSection();
@@ -50,28 +50,31 @@ export class BankTradeModal extends Modal {
     }
 
     createGiveSection() {
-        const x = -300;
-        const y = -150;
+        const x = this.isMobile ? 0 : -300;
+        const y = this.isMobile ? -120 : -150;
+        const fontSize = this.isMobile ? '20px' : '24px';
 
-        // Section title
         const title = this.scene.add.text(x, y,
             t('bank_give') || 'Give:', {
-                fontSize: '24px',
+                fontSize: fontSize,
                 fontFamily: 'Arial Black',
                 color: '#8b4513'
             }).setOrigin(0.5);
         this.addContent(title);
 
-        // Animals player can give (tradeable animals)
         const tradableAnimals = ['Rabbit', 'Sheep', 'Pig', 'Cow', 'Horse', 'Foxhound', 'Wolfhound'];
-
         this.giveButtons = {};
 
+        // Mobile: single column, Desktop: two columns
+        const cols = this.isMobile ? 1 : 2;
+        const spacing = this.isMobile ? 70 : 80;
+        const hSpacing = this.isMobile ? 0 : 120;
+
         tradableAnimals.forEach((animal, i) => {
-            const row = Math.floor(i / 2);
-            const col = i % 2;
-            const btnX = x - 60 + (col * 120);  // Reduced spacing: 160 → 120
-            const btnY = y + 60 + (row * 80);    // Reduced spacing: 100 → 80
+            const row = Math.floor(i / cols);
+            const col = i % cols;
+            const btnX = x + (col * hSpacing) - (this.isMobile ? 0 : 60);
+            const btnY = y + 60 + (row * spacing);
 
             const count = this.currentState.currentPlayerHerd[animal] || 0;
 
@@ -103,12 +106,16 @@ export class BankTradeModal extends Modal {
         const tradableAnimals = ['Rabbit', 'Sheep', 'Pig', 'Cow', 'Horse', 'Foxhound', 'Wolfhound'];
 
         this.receiveButtons = {};
+        // Mobile: single column, Desktop: two columns
+        const cols = this.isMobile ? 1 : 2;
+        const spacing = this.isMobile ? 70 : 80;
+        const hSpacing = this.isMobile ? 0 : 120;
 
         tradableAnimals.forEach((animal, i) => {
-            const row = Math.floor(i / 2);
-            const col = i % 2;
-            const btnX = x - 60 + (col * 120);  // Reduced spacing: 160 → 120
-            const btnY = y + 60 + (row * 80);    // Reduced spacing: 100 → 80
+            const row = Math.floor(i / cols);  // ← Use cols instead of hardcoded 2
+            const col = i % cols;              // ← Use cols instead of hardcoded 2
+            const btnX = x + (col * hSpacing) - (this.isMobile ? 0 : 60);  // ← Use hSpacing
+            const btnY = y + 60 + (row * spacing);  // ← Use spacing0 → 80
 
             const bankCount = this.currentState.bankHerd[animal] || 0;
 

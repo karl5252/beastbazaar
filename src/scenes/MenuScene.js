@@ -74,7 +74,7 @@ export class MenuScene extends Scene {
         const {width, height} = this.cameras.main;
 
         // Info button in corner
-        const howToPlayBtn = new UiButton(this, width - 100, height - 50, {
+        const howToPlayBtn = new UiButton(this, width - 120, height - 50, {
             color: 'teal',
             size: 'm',
             icon: 'icon_info',

@@ -17,18 +17,21 @@ export class HowToPlayModal extends Modal {
     }
 
     createContent() {
-        let currentY = -260;
-        const lineSpacing = 35;
-        const sectionSpacing = 50;
+        const isMobile = this.isMobile;
+        let currentY = isMobile ? -240 : -260;
+        const lineSpacing = isMobile ? 30 : 35;
+        const sectionSpacing = isMobile ? 40 : 50;
 
-        // Objective (big and bold)
+        const objectiveFontSize = isMobile ? '18px' : '22px';
+
+        // Objective
         const objective = this.scene.add.text(0, currentY,
             '🎯 ' + (t('how_to_play_objective') || 'Collect one of each: Rabbit, Sheep, Pig, Cow, Horse'), {
-                fontSize: '22px',
+                fontSize: objectiveFontSize,
                 fontFamily: 'Arial Black',
                 color: '#d9534f',
                 align: 'center',
-                wordWrap: {width: 750}
+                wordWrap: {width: this.modalWidth - 60}
             }).setOrigin(0.5);
         this.addContent(objective);
         currentY += sectionSpacing;

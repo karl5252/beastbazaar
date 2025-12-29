@@ -1,6 +1,7 @@
 // game/ui/Modal.js
 
 import {DEPTH} from "../game/constants/Depth.js";
+import {DeviceDetection} from "../utils/DeviceDetection.js";
 
 export class Modal extends Phaser.GameObjects.Container {
     constructor(scene, config = {}) {
@@ -14,17 +15,28 @@ export class Modal extends Phaser.GameObjects.Container {
             onClose = null
         } = config;
 
-        this.modalWidth = width;
-        this.modalHeight = height;
+        // Check if mobile
+        const isMobile = DeviceDetection.isMobile(scene.game);
+        const {width: screenWidth, height: screenHeight} = scene.cameras.main;
+
+        // Adjust modal size for mobile - leave margins
+        if (isMobile) {
+            this.modalWidth = Math.min(width, screenWidth - 40);
+            this.modalHeight = Math.min(height, screenHeight - 120);
+        } else {
+            this.modalWidth = width;
+            this.modalHeight = height;
+        }
+
         this.onCloseCallback = onClose;
+        this.isMobile = isMobile;
 
         // Center position
-        const {width: screenWidth, height: screenHeight} = scene.cameras.main;
         this.x = screenWidth / 2;
         this.y = screenHeight / 2;
 
         this.createOverlay(scene, screenWidth, screenHeight);
-        this.createPanel(scene, width, height);
+        this.createPanel(scene, this.modalWidth, this.modalHeight);
         this.createHeader(scene, title, showCloseButton);
 
         // Container for modal content
@@ -74,8 +86,11 @@ export class Modal extends Phaser.GameObjects.Container {
     createHeader(scene, title, showCloseButton) {
         const headerY = -this.modalHeight / 2 + 40;
 
+        // Scale font for mobile
+        const titleFontSize = this.isMobile ? '24px' : '32px';
+
         this.titleText = scene.add.text(0, headerY, title, {
-            fontSize: '32px',
+            fontSize: titleFontSize,
             fontFamily: 'Arial Black',
             color: '#8b4513',
             stroke: '#ffffff',
@@ -84,12 +99,15 @@ export class Modal extends Phaser.GameObjects.Container {
         this.add(this.titleText);
 
         if (showCloseButton) {
+            const closeBtnSize = this.isMobile ? '28px' : '32px';
+            const closeBtnX = this.modalWidth / 2 - (this.isMobile ? 30 : 40);
+
             const closeBtn = scene.add.text(
-                this.modalWidth / 2 - 40,
+                closeBtnX,
                 headerY,
                 '✖',
                 {
-                    fontSize: '32px',
+                    fontSize: closeBtnSize,
                     color: '#cc0000'
                 }
             ).setOrigin(0.5);
@@ -127,5 +145,10 @@ export class Modal extends Phaser.GameObjects.Container {
 
     addContent(gameObject) {
         this.contentContainer.add(gameObject);
+    }
+
+    // Helper to get scaled values
+    getScaledValue(desktopValue, mobileMultiplier = 0.7) {
+        return this.isMobile ? Math.floor(desktopValue * mobileMultiplier) : desktopValue;
     }
 }
