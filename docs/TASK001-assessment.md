@@ -58,6 +58,9 @@ a 240 s limit. Treat all three as known timing failures.
 
 Also: many strings are hard-coded English; `HowToPlay.js`, `DebugLaunchScene.js`, `InputProvider.js`, `EventBus.js`, `EventNames.js` and `phaser3-nineslice` appear unused; `@playwright/test` is under `dependencies` instead of `devDependencies`.
 
+**Open gameplay balance risk:** `a4d2462` raised breeding gains compared with the previous formulas. It is part of the
+baseline, but the final rule is undecided. See `RULES.md` section 4.
+
 ## 4. Git strategy (proposed)
 
 1. Push `mobile-support`, so its commit is backed up. (Done.)

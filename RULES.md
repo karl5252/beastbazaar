@@ -50,6 +50,29 @@ Applies only when neither die shows a predator.
 - **[I]** Horse is only on the green die and Cow only on the red, so a player's first Horse or Cow can only come from a trade.
 - **[!] [D]** How to Play says "Roll doubles to breed". A single die also breeds animals you already own.
 
+### Open design decision: breeding formula (gameplay balance risk)
+
+**Status: open.** Commit `a4d2462` changed both formulas. It is accepted as part of the historical development
+baseline, which is **not** approval of these rules as the final game design. `n` is the number already owned.
+
+| Roll | Previous formula | Current formula | Difference |
+|---|---|---|---|
+| Doubles | `max(floor(n/2), 1)` | `floor((n+2)/2)` | +1 whenever `n` is 2 or more |
+| One die of that animal, `n > 0` | `floor(n/2)` | `floor((n+1)/2)` | +1 whenever `n` is odd |
+
+| `n` | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Doubles, previous → current | 1 → 1 | 1 → 1 | 1 → 2 | 1 → 2 | 2 → 3 | 2 → 3 |
+| One die, previous → current | none | 0 → 1 | 1 → 1 | 1 → 2 | 2 → 2 | 2 → 3 |
+
+Gains are limited by bank stock in both.
+
+**Risk:** the current formulas never give less and often give more. In particular, a single animal can now breed from
+one die. Faster herd growth is likely to shorten games and drain the bank sooner; this has not been measured.
+
+**Resolution:** decide in the canonical rules review, then validate the approved mechanics with deterministic tests and
+simulations.
+
 ## 5. Predators and guard dogs
 
 - **[I]** If either die shows a predator, nobody breeds that turn, including the animal on the other die.
@@ -135,3 +158,4 @@ The detailed rules are only in the in-game How to Play window and bank rate text
 3. Should victory be immediate, or stay at End Turn? Should players other than the current one be able to win?
 4. Is one bank exchange per turn, with unlimited player trades, intended?
 5. Should trading be allowed before rolling?
+6. Which breeding formula is final, previous or current? See section 4.
