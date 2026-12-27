@@ -3,10 +3,12 @@ import {Modal} from "./Modal.js";
 import {UiButton} from "./UiButton.js";
 import {t} from "../utils/i18n.js";
 import {logger} from "../utils/Logger.js";
+import {addProxy} from "../testShadow/TestProxy.js";
 
 export class PlayerTradeModal extends Modal {
     constructor(scene, controller) {
         super(scene, {
+            id: 'trade',
             width: 900,
             height: 700,
             title: t('player_trade_title') || '🔄 Trade with Players',
@@ -86,6 +88,7 @@ export class PlayerTradeModal extends Modal {
                 size: 's',
                 text: player.name,
                 textStyle: {fontSize: '18px'},
+                action: `trade-target-${player.index}`,
                 onClick: () => this.selectPlayer(player.index)
             });
             this.scene.add.existing(btn);
@@ -126,7 +129,8 @@ export class PlayerTradeModal extends Modal {
                 btnX, btnY,
                 animal,
                 count,
-                () => this.selectOfferAnimal(animal)
+                () => this.selectOfferAnimal(animal),
+                'offer'
             );
 
             this.offerAnimalButtons[animal] = btn;
@@ -165,7 +169,8 @@ export class PlayerTradeModal extends Modal {
                 btnX, btnY,
                 animal,
                 null, // No count display
-                () => this.selectWantAnimal(animal)
+                () => this.selectWantAnimal(animal),
+                'want'
             );
 
             this.wantAnimalButtons[animal] = btn;
@@ -175,7 +180,7 @@ export class PlayerTradeModal extends Modal {
         this.createQuantitySelector(x, y + 350, 'want');
     }
 
-    createAnimalButton(x, y, animal, count, onClick) {
+    createAnimalButton(x, y, animal, count, onClick, side) {
         const container = this.scene.add.container(x, y);
 
         const bg = this.scene.add.rectangle(0, 0, 100, 65, 0xeeeeee)
@@ -213,6 +218,8 @@ export class PlayerTradeModal extends Modal {
 
         this.addContent(container);
 
+        addProxy(this.scene, bg, `trade-${side}-${animal.toLowerCase()}`, {label: animal});
+
         return {container, bg, sprite, text, animal};
     }
 
@@ -223,6 +230,7 @@ export class PlayerTradeModal extends Modal {
             size: 'xs',
             text: '−',
             textStyle: {fontSize: '24px'},
+            action: `trade-${type}-minus`,
             onClick: () => this.changeQuantity(type, -1)
         });
         this.scene.add.existing(minusBtn);
@@ -242,6 +250,7 @@ export class PlayerTradeModal extends Modal {
             size: 'xs',
             text: '+',
             textStyle: {fontSize: '24px'},
+            action: `trade-${type}-plus`,
             onClick: () => this.changeQuantity(type, 1)
         });
         this.scene.add.existing(plusBtn);
@@ -267,6 +276,7 @@ export class PlayerTradeModal extends Modal {
             size: 'l',
             text: t('trade_create_offer') || 'Create Trade Offer',
             textStyle: {fontSize: '24px'},
+            action: 'trade-create',
             onClick: () => this.createOffer()
         });
         this.createOfferBtn.setEnabled(false);
@@ -434,10 +444,10 @@ export class PlayerTradeModal extends Modal {
         });
     }
 
-    destroy() {
+    destroy(fromScene) {
         this.scene.events.off('game:state', this.onStateUpdate, this);
         this.scene.events.off('ui:error', this.onError, this);
 
-        super.destroy();
+        super.destroy(fromScene);
     }
 }

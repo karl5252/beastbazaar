@@ -22,7 +22,6 @@ export class Boot extends Scene {
             document.fonts.load('700 16px "Nunito"')
         ]).then(() => {
             logger.log('[fonts] Nunito ready:', document.fonts.check('16px "Nunito"'));
-            this.scene.start('Preloader');
         });
 
         this.scene.start('Preloader');

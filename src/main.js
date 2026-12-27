@@ -4,6 +4,7 @@ import {GameScene} from './scenes/GameScene.js';
 import {Preloader} from "./scenes/Preloader.js";
 import {Boot} from "./scenes/Boot.js";
 import {MenuScene} from "./scenes/MenuScene.js";
+import {TEST_MODE} from './testMode.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -15,6 +16,9 @@ const config = {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    // Test Shadow proxies are DOM elements; Phaser only creates the DOM layer on request.
+    // TEST_MODE is false in production builds, so shipped builds get no DOM container.
+    dom: {createContainer: TEST_MODE},
     physics: {
         default: 'arcade',
         arcade: {debug: false, gravity: {y: 0}},

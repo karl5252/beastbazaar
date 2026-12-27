@@ -7,6 +7,7 @@ import {logger} from "../utils/Logger.js";
 export class GameMenuModal extends Modal {
     constructor(scene) {
         super(scene, {
+            id: 'menu',
             width: 500,
             height: 400,
             title: t('game_menu_title') || 'Game Menu',
@@ -29,6 +30,7 @@ export class GameMenuModal extends Modal {
             iconScale: 0.10,
             text: this.getMusicButtonText(),
             textStyle: {fontSize: '20px'},
+            action: 'menu-music',
             onClick: () => this.toggleMusic()
         });
         this.scene.add.existing(this.musicBtn);
@@ -40,6 +42,7 @@ export class GameMenuModal extends Modal {
             size: 'l',
             text: t('game_return_to_menu') || 'Return to Main Menu',
             textStyle: {fontSize: '20px'},
+            action: 'menu-main-menu',
             onClick: () => this.returnToMainMenu()
         });
         this.scene.add.existing(mainMenuBtn);
@@ -51,6 +54,7 @@ export class GameMenuModal extends Modal {
             size: 'l',
             text: t('game_resume') || 'Resume Game',
             textStyle: {fontSize: '20px'},
+            action: 'menu-resume',
             onClick: () => this.close()
         });
         this.scene.add.existing(resumeBtn);

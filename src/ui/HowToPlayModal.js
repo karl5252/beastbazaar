@@ -7,6 +7,7 @@ import {logger} from "../utils/Logger.js";
 export class HowToPlayModal extends Modal {
     constructor(scene) {
         super(scene, {
+            id: 'howto',
             width: 800,
             height: 650,
             title: t('how_to_play_title') || 'HOW TO PLAY',
@@ -210,6 +211,7 @@ export class HowToPlayModal extends Modal {
             size: 'm',
             text: t('close') || 'Got it!',
             textStyle: {fontSize: '20px'},
+            action: 'howto-ok',
             onClick: () => this.close()
         });
         this.scene.add.existing(closeBtn);

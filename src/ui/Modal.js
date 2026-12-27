@@ -1,26 +1,37 @@
 // game/ui/Modal.js
 
 import {DEPTH} from "../game/constants/Depth.js";
+import {addProxy, markModal} from "../testShadow/TestProxy.js";
+import {popLock, pushLock} from "./inputLock.js";
 
 export class Modal extends Phaser.GameObjects.Container {
     constructor(scene, config = {}) {
         super(scene, 0, 0);
 
         const {
+            id = 'modal',              // stable id for the Test Shadow (data-modal, proxy actions)
             width = 840,
             height = 640,
             title = 'Modal',
             showCloseButton = true,
+            closeOnBackdrop = true,    // click on the dimmed area outside the panel closes it
             onClose = null
         } = config;
 
+        this.modalId = id;
         this.modalWidth = width;
         this.modalHeight = height;
+        this.closeOnBackdrop = closeOnBackdrop;
         this.onCloseCallback = onClose;
+        this._closing = false;
 
         const {width: screenWidth, height: screenHeight} = scene.cameras.main;
         this.x = screenWidth / 2;
         this.y = screenHeight / 2;
+
+        // Logical input lock: while this modal exists, scene actions outside it are refused.
+        pushLock(scene, this);
+        this._unmark = markModal(scene, id);
 
         this.createOverlay(scene, screenWidth, screenHeight);
         this.createPanel(scene, width, height);
@@ -52,10 +63,13 @@ export class Modal extends Phaser.GameObjects.Container {
         this.overlay.setOrigin(0.5);
         this.overlay.setInteractive();
 
-        // Click overlay to close
-        this.overlay.on('pointerdown', () => this.close());
+        // Click on the backdrop closes the modal (unless disabled)
+        this.overlay.on('pointerdown', () => {
+            if (this.closeOnBackdrop) this.close();
+        });
 
         this.add(this.overlay);
+        this.backdropProxy = addProxy(scene, this.overlay, `${this.modalId}-backdrop`, {type: 'backdrop'});
     }
 
     createPanel(scene, width, height) {
@@ -68,6 +82,14 @@ export class Modal extends Phaser.GameObjects.Container {
         graphics.strokeRoundedRect(-width / 2, -height / 2, width, height, 20);
 
         this.add(graphics);
+
+        // Swallow clicks on empty panel areas. Graphics aren't interactive, so
+        // without this a click on blank panel space fell through to the backdrop
+        // and closed the modal (losing the player's selection).
+        this.panelHit = scene.add.rectangle(0, 0, width, height, 0x000000, 0).setOrigin(0.5);
+        this.panelHit.setInteractive();
+        this.add(this.panelHit);
+        this.panelProxy = addProxy(scene, this.panelHit, `${this.modalId}-panel`, {type: 'panel'});
     }
 
     createHeader(scene, title, showCloseButton) {
@@ -99,10 +121,14 @@ export class Modal extends Phaser.GameObjects.Container {
             closeBtn.on('pointerdown', () => this.close());
 
             this.add(closeBtn);
+            this.closeProxy = addProxy(scene, closeBtn, `${this.modalId}-close`);
         }
     }
 
     close() {
+        if (this._closing) return;
+        this._closing = true;
+
         // Exit animation
         this.scene.tweens.add({
             targets: this,
@@ -126,5 +152,11 @@ export class Modal extends Phaser.GameObjects.Container {
 
     addContent(gameObject) {
         this.contentContainer.add(gameObject);
+    }
+
+    destroy(fromScene) {
+        if (this.scene) popLock(this.scene, this);
+        this._unmark?.();
+        super.destroy(fromScene);
     }
 }

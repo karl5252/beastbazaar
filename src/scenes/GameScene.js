@@ -11,6 +11,9 @@ import {GameMenuModal} from "../ui/GameMenuModal.js";
 import {DiceRollModal} from "../ui/DiceRollModal.js";
 import {HowToPlayModal} from "../ui/HowToPlayModal.js";
 import {logger} from "../utils/Logger.js";
+import {isBlocked, resetLocks, topLock} from "../ui/inputLock.js";
+import {addProxy, markScene} from "../testShadow/TestProxy.js";
+import {QASurface} from "../testShadow/QASurface.js";
 
 export class GameScene extends Scene {
     constructor() {
@@ -33,6 +36,8 @@ export class GameScene extends Scene {
     }
 
     create() {
+        resetLocks(this);
+
         const {width, height} = this.cameras.main;
 
         // Background
@@ -61,6 +66,23 @@ export class GameScene extends Scene {
 
         // Create UI elements with initial state
         this.createUI();
+
+        // Test Shadow: scene identity on <body>, live game state on window.__qa
+        markScene(this);
+        this.qa = new QASurface(this, () => {
+            const s = this.controller?.getPublicState();
+            if (!s) return null;
+            return {
+                turn: s.turnNumber,
+                player: s.currentPlayerName,
+                hasRolled: s.hasRolled,
+                hasExchanged: s.hasExchanged,
+                herd: s.currentPlayerHerd,
+                bank: s.bankHerd,
+                pendingTrades: s.pendingTrades,
+                modal: topLock(this)?.modalId ?? null
+            };
+        });
     }
 
     createUI() {
@@ -107,6 +129,7 @@ export class GameScene extends Scene {
         infoBtn.on('pointerover', () => infoBtn.setScale(0.09));
         infoBtn.on('pointerout', () => infoBtn.setScale(0.08));
         infoBtn.on('pointerdown', () => this.openHowToPlay());
+        addProxy(this, infoBtn, 'info', {label: 'How to play'});
 
         // Settings button
         const menuBtn = this.add.sprite(width - 40, hudHeight / 2, 'icon_settings')
@@ -118,11 +141,13 @@ export class GameScene extends Scene {
         menuBtn.on('pointerover', () => menuBtn.setScale(0.09));
         menuBtn.on('pointerout', () => menuBtn.setScale(0.08));
         menuBtn.on('pointerdown', () => this.openGameMenu());
+        addProxy(this, menuBtn, 'menu', {label: 'Menu'});
 
         this.hudElements = {turnText, playerText, infoBtn, menuBtn};
     }
 
     openHowToPlay() {
+        if (isBlocked(this)) return;
         logger.log('Info clicked');
 
         if (this.activeModal) {
@@ -223,6 +248,7 @@ export class GameScene extends Scene {
             iconScale: 0.10,
             text: t('game_roll'),    // Just "Roll" not "Roll\n🎲"
             textStyle: {fontSize: '18px'},
+            action: 'roll',
             onClick: () => this.onRollDice()
         });
         this.add.existing(this.rollBtn);
@@ -235,6 +261,7 @@ export class GameScene extends Scene {
             iconScale: 0.10,
             text: t('game_trade'),
             textStyle: {fontSize: '18px'},
+            action: 'trade',
             onClick: () => this.onOpenTrade()
         });
         this.add.existing(this.tradeBtn);
@@ -247,6 +274,7 @@ export class GameScene extends Scene {
             iconScale: 0.10,
             text: t('game_bank'),
             textStyle: {fontSize: '18px'},
+            action: 'bank',
             onClick: () => this.onOpenBank()
         });
         this.add.existing(this.bankBtn);
@@ -259,6 +287,7 @@ export class GameScene extends Scene {
             iconScale: 0.10,
             text: t('game_end_turn'),
             textStyle: {fontSize: '18px'},
+            action: 'end-turn',
             onClick: () => this.onEndTurn()
         });
         this.add.existing(this.endTurnBtn);
@@ -479,6 +508,7 @@ export class GameScene extends Scene {
                 size: 'xs',
                 text: '✓',
                 textStyle: {fontSize: '20px'},
+                action: `trade-accept-${trade.id}`,
                 onClick: () => this.onAcceptTrade(trade.id)
             });
             this.add.existing(acceptBtn);
@@ -490,6 +520,7 @@ export class GameScene extends Scene {
                 size: 'xs',
                 text: '✗',
                 textStyle: {fontSize: '20px'},
+                action: `trade-reject-${trade.id}`,
                 onClick: () => this.onRejectTrade(trade.id)
             });
             this.add.existing(rejectBtn);
@@ -503,6 +534,7 @@ export class GameScene extends Scene {
     }
 
     onAcceptTrade(tradeId) {
+        if (isBlocked(this)) return;
         logger.log('[GameScene] Accepting trade:', tradeId);
         const result = this.controller.acceptTrade({requestId: tradeId});
 
@@ -512,6 +544,7 @@ export class GameScene extends Scene {
     }
 
     onRejectTrade(tradeId) {
+        if (isBlocked(this)) return;
         logger.log('[GameScene] Rejecting trade:', tradeId);
         const result = this.controller.rejectTrade({requestId: tradeId});
 
@@ -609,6 +642,7 @@ export class GameScene extends Scene {
     }
 
     onRollDice() {
+        if (isBlocked(this)) return;
         logger.log('Roll dice clicked');
 
         // 1. FIRST: Get the actual dice roll result
@@ -640,6 +674,7 @@ export class GameScene extends Scene {
     }
 
     onOpenBank() {
+        if (isBlocked(this)) return;
         logger.log('Bank clicked');
 
         // Close existing modal if any
@@ -654,6 +689,7 @@ export class GameScene extends Scene {
     }
 
     onOpenTrade() {
+        if (isBlocked(this)) return;
         logger.log('Trade clicked');
 
         // Close existing modal if any
@@ -668,11 +704,13 @@ export class GameScene extends Scene {
     }
 
     onEndTurn() {
+        if (isBlocked(this)) return;
         logger.log('End turn clicked');
         this.controller.endTurn();
     }
 
     openGameMenu() {
+        if (isBlocked(this)) return;
         logger.log('Menu clicked');
 
         // Close existing modal if any
