@@ -4,10 +4,12 @@ import {UiButton} from "./UiButton.js";
 import {t} from "../utils/i18n.js";
 import {EXCHANGE_RATES} from "../game/constants/ExchangeRates.js";
 import {logger} from "../utils/Logger.js";
+import {addProxy} from "../testShadow/TestProxy.js";
 
 export class BankTradeModal extends Modal {
     constructor(scene, controller) {
         super(scene, {
+            id: 'bank',
             width: 900,
             height: 650,
             title: t('bank_trade_title') || ' Bank Exchange',
@@ -79,7 +81,8 @@ export class BankTradeModal extends Modal {
                 btnX, btnY,
                 animal,
                 count,
-                () => this.selectGive(animal)
+                () => this.selectGive(animal),
+                'give'
             );
 
             this.giveButtons[animal] = btn;
@@ -116,14 +119,15 @@ export class BankTradeModal extends Modal {
                 btnX, btnY,
                 animal,
                 bankCount,
-                () => this.selectReceive(animal)
+                () => this.selectReceive(animal),
+                'receive'
             );
 
             this.receiveButtons[animal] = btn;
         });
     }
 
-    createAnimalButton(x, y, animal, count, onClick) {
+    createAnimalButton(x, y, animal, count, onClick, side) {
         const container = this.scene.add.container(x, y);
 
         // Smaller background: 140x80 → 100x65
@@ -157,6 +161,8 @@ export class BankTradeModal extends Modal {
 
         this.addContent(container);
 
+        addProxy(this.scene, bg, `bank-${side}-${animal.toLowerCase()}`, {label: animal});
+
         return {container, bg, sprite, text, animal};
     }
 
@@ -183,6 +189,7 @@ export class BankTradeModal extends Modal {
             size: 'l',
             text: t('bank_confirm') || 'Confirm Exchange',
             textStyle: {fontSize: '24px'},
+            action: 'bank-confirm',
             onClick: () => this.confirmExchange()
         });
         this.confirmBtn.setEnabled(false);
@@ -327,12 +334,12 @@ export class BankTradeModal extends Modal {
         });
     }
 
-    destroy() {
+    destroy(fromScene) {
         // Unsubscribe from events
         this.scene.events.off('game:state', this.onStateUpdate, this);
         this.scene.events.off('ui:error', this.onError, this);
 
-        super.destroy();
+        super.destroy(fromScene);
     }
 
     createExchangeRatesReference() {

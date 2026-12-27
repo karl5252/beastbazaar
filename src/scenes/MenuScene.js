@@ -4,6 +4,8 @@ import {getLang, setLang, t} from "../utils/i18n.js";
 import {UiButton} from "../ui/UiButton.js";
 import {DEPTH} from "../game/constants/Depth.js";
 import {HowToPlayModal} from "../ui/HowToPlayModal.js";
+import {isBlocked, resetLocks} from "../ui/inputLock.js";
+import {addProxy, markScene} from "../testShadow/TestProxy.js";
 
 export class MenuScene extends Scene {
     constructor() {
@@ -11,6 +13,7 @@ export class MenuScene extends Scene {
     }
 
     create() {
+        resetLocks(this);
 
         const {width, height} = this.cameras.main;
 
@@ -37,6 +40,7 @@ export class MenuScene extends Scene {
         this.createCopyright();
         this.createVersionText();
 
+        markScene(this, {lang: getLang()});
     }
 
     createCopyright() {
@@ -81,12 +85,14 @@ export class MenuScene extends Scene {
             iconScale: 0.10,
             text: t('how_to_play_title') || 'How to Play',
             textStyle: {fontSize: '16px'},
+            action: 'howto',
             onClick: () => this.openHowToPlay()
         });
         this.add.existing(howToPlayBtn);
     }
 
     openHowToPlay() {
+        if (isBlocked(this)) return;
         const modal = new HowToPlayModal(this);
         this.add.existing(modal);
     }
@@ -132,10 +138,13 @@ export class MenuScene extends Scene {
             flagButton.on('pointerover', () => flagButton.setScale(1.2));
             flagButton.on('pointerout', () => flagButton.setScale(1.0));
             flagButton.on('pointerdown', () => {
+                if (isBlocked(this)) return;
                 setLang(lang.code);
 
                 this.scene.restart();
             });
+
+            addProxy(this, flagButton, `lang-${lang.code}`, {label: lang.code});
         });
 
         return container;
@@ -171,6 +180,7 @@ export class MenuScene extends Scene {
             size: 'xs',
             text: '−',
             textStyle: {fontSize: '32px'},
+            action: 'players-minus',
             onClick: () => this.changePlayerCount(-1)
         });
         this.add.existing(minusBtn);
@@ -190,6 +200,7 @@ export class MenuScene extends Scene {
             size: 'xs',
             text: '+',
             textStyle: {fontSize: '32px'},
+            action: 'players-plus',
             onClick: () => this.changePlayerCount(1)
         });
         this.add.existing(plusBtn);
@@ -228,6 +239,7 @@ export class MenuScene extends Scene {
             size: 'xs',
             text: `P${index + 1}`,
             textStyle: {fontSize: '20px'},
+            action: `name-${index}`,
             onClick: () => this.openNameInput(index, nameBtn)
         });
 
@@ -237,6 +249,7 @@ export class MenuScene extends Scene {
     }
 
     openNameInput(index, btnObj) {
+        if (isBlocked(this)) return;
         const currentName = this.gameSettings.playerNames[index];
         const newName = prompt(t('menu_enter_player_name', {number: index + 1}), currentName);
 
@@ -266,6 +279,7 @@ export class MenuScene extends Scene {
             size: 's',
             text: t('difficulty_easy'),
             textStyle: {fontSize: '24px'},
+            action: 'difficulty-easy',
             onClick: () => this.setDifficulty('easy')
         });
         this.add.existing(this.easyBtn);
@@ -276,6 +290,7 @@ export class MenuScene extends Scene {
             size: 's',
             text: t('difficulty_medium'),
             textStyle: {fontSize: '24px'},
+            action: 'difficulty-medium',
             onClick: () => this.setDifficulty('medium')
         });
         this.add.existing(this.mediumBtn);
@@ -330,6 +345,7 @@ export class MenuScene extends Scene {
         }).setOrigin(0.5);
 
         sliderHandle.on('drag', (pointer, dragX) => {
+            if (isBlocked(this)) return;
             const minX = centerX - 150;
             const maxX = centerX + 150;
             const clampedX = Phaser.Math.Clamp(dragX, minX, maxX);
@@ -342,6 +358,8 @@ export class MenuScene extends Scene {
             this.gameSettings.tradeExpiry = value;
             this.expiryText.setText(`${value} ${t('menu_turns')}`);
         });
+
+        addProxy(this, sliderHandle, 'expiry-handle', {type: 'slider'});
     }
 
     createStartButton() {
@@ -352,6 +370,7 @@ export class MenuScene extends Scene {
             size: 'l',
             text: t('menu_start_game'),
             textStyle: {fontSize: '42px'},
+            action: 'start',
             onClick: () => this.startGame()
         });
         this.add.existing(btn);
@@ -367,6 +386,7 @@ export class MenuScene extends Scene {
     }
 
     changePlayerCount(delta) {
+        if (isBlocked(this)) return;
         const newCount = this.gameSettings.playerCount + delta;
         if (newCount < 2 || newCount > 4) return;
 
@@ -379,6 +399,7 @@ export class MenuScene extends Scene {
     }
 
     setDifficulty(difficulty) {
+        if (isBlocked(this)) return;
         this.gameSettings.difficulty = difficulty;
 
         // Update button enabled states
@@ -387,6 +408,7 @@ export class MenuScene extends Scene {
     }
 
     startGame() {
+        if (isBlocked(this)) return;
         this.scene.start('GameScene', {
             playerCount: this.gameSettings.playerCount,
             playerNames: this.gameSettings.playerNames.slice(0, this.gameSettings.playerCount),

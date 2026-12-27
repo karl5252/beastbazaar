@@ -1,11 +1,14 @@
 // game/ui/DiceRollModal.js
 
 import {DEPTH} from "../game/constants/Depth.js";
+import {markModal} from "../testShadow/TestProxy.js";
+import {popLock, pushLock} from "./inputLock.js";
 
 export class DiceRollModal extends Phaser.GameObjects.Container {
     constructor(scene, greenResult, redResult, onComplete) {
         super(scene, 0, 0);
 
+        this.modalId = 'dice';           // id for the Test Shadow / inputLock
         this.greenResult = greenResult;  // ← Store real results
         this.redResult = redResult;
         this.onCompleteCallback = onComplete;
@@ -13,6 +16,10 @@ export class DiceRollModal extends Phaser.GameObjects.Container {
         const {width, height} = scene.cameras.main;
         this.x = width / 2;
         this.y = height / 2;
+
+        // The roll animation must not be interruptible: lock scene actions for its whole lifetime.
+        pushLock(scene, this);
+        this._unmark = markModal(scene, 'dice');
 
         this.createOverlay(scene, width, height);
         this.createDiceAnimation(scene);
@@ -38,6 +45,10 @@ export class DiceRollModal extends Phaser.GameObjects.Container {
             0.8
         );
         overlay.setOrigin(0.5);
+        // Interactive so it actually swallows clicks (it used to be a purely
+        // visual rectangle: every button underneath stayed live during the roll).
+        // No handler — a click on the dice animation does nothing.
+        overlay.setInteractive();
         this.add(overlay);
     }
 
@@ -73,10 +84,11 @@ export class DiceRollModal extends Phaser.GameObjects.Container {
         const redFaces = ['red_rabbit', 'red_sheep', 'red_pig', 'red_cow', 'red_wolf'];
 
         // Spin timer - show random faces for visual effect
-        const spinTimer = this.scene.time.addEvent({
+        this.scene.time.addEvent({
             delay: spinDuration,
             repeat: totalSpins - 1,
             callback: () => {
+                if (!this.active) return;
                 spinCount++;
 
                 // Random faces during spin (just visual)
@@ -133,7 +145,7 @@ export class DiceRollModal extends Phaser.GameObjects.Container {
 
         // Close after showing results
         this.scene.time.delayedCall(1500, () => {
-            this.close();
+            if (this.active) this.close();
         });
     }
 
@@ -150,5 +162,11 @@ export class DiceRollModal extends Phaser.GameObjects.Container {
                 this.destroy();
             }
         });
+    }
+
+    destroy(fromScene) {
+        if (this.scene) popLock(this.scene, this);
+        this._unmark?.();
+        super.destroy(fromScene);
     }
 }
