@@ -37,6 +37,11 @@ Branch `cleanup` is level with `origin/cleanup`. Against `origin/master` it is 2
 
 **Known baseline failures (left unfixed):** the two browser test timeouts and the broken ESLint config above.
 
+**Run after the baseline commits (`b3eb673`):** unit tests 76/76, build succeeds, browser tests 7 passed and 3 failed at the
+project limits. The third timeout is `trade and bank modals: End Turn under them does nothing (after rolling)`. It already
+calls `test.slow()` (90 s) and takes about 1.4 to 1.5 minutes, so it passes or fails from run to run. All three passed with
+a 240 s limit. Treat all three as known timing failures.
+
 ## 3. Defects found (none fixed)
 
 | # | Defect | How confirmed |
