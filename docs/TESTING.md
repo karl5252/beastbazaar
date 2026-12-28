@@ -55,8 +55,24 @@ falls back to Canvas and still passes. Use a GPU run for anything that depends o
 
 A `UiButton` runs its `onClick` after an 80 ms tween. Animal tiles and the close button act at once. A test can
 therefore click a button that the previous click has not enabled yet, and the press is silently ignored. Wait for a
-visible result of each `UiButton` click before the next step. Where there is none, press until the next button counts
-the press in `data-presses`, as `pressWhenEnabled` in `game-flows.spec.js` does.
+visible result of each `UiButton` click before the next step. Before clicking a button that an earlier click enables,
+wait for it to be ready, then click once:
+
+```js
+await expect(byAction(page, 'trade-create')).toHaveAttribute('data-alpha', '1');
+await clickAction(page, 'trade-create');
+```
+
+### Known limitation: readiness is read from the button's appearance
+
+The test proxy has no "enabled" property. `data-alpha` is the drawn opacity of the button and its parents:
+`UiButton.setEnabled(false)` fades the button to 0.55, which the proxy reports as `0.6`. The assertion therefore
+depends on how a disabled button is drawn. If that changes (a tint, a different sprite, or an opacity that rounds to 1),
+the assertion passes for a disabled button, the click is ignored, and the test fails later with a less clear message.
+A value of `1` also requires the surrounding window to have finished fading in.
+
+During the Phaser migration, consider having the test proxy publish an explicit enabled state. Not done now, because it
+changes game source.
 
 ## Canvas geometry in tests
 

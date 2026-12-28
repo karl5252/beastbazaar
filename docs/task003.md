@@ -24,8 +24,13 @@ reports to the commit, document acceptance criteria, and select coverage by risk
 
 **Found after the first commit (28 December).** `npm run verify` on the clean commit `34c4cb9` failed in the new trade
 flow test: `trade-create` was pressed 70 ms after the target player, before the target's 80 ms tween had enabled it. The
-test failed 11 of 12 repeats. It now presses until the press is counted: 12 of 12 repeats passed, then the whole browser
-suite three times (33 of 33). The earlier passing runs in section 5 did not expose this race.
+test failed 11 of 12 repeats. The earlier passing runs in section 5 did not expose this race.
+
+A first fix pressed the button until the press was counted. Review replaced it with a readiness assertion (`data-alpha`
+is `1`) followed by one click, and the trade test now also fails on uncaught page errors.
+
+**Known test infrastructure limitation:** `data-alpha` reflects how a disabled button is drawn, not an explicit enabled
+state (`docs/TESTING.md`). Consider adding that state to the test proxy during the Phaser migration.
 
 ## 4. What changed
 

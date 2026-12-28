@@ -15,19 +15,6 @@ const PREDATORS = 11.5 / 12; // green Fox, red Wolf
 const noModal = (page) => expect(body(page)).not.toHaveAttribute('data-modal', /.+/, {timeout: 20_000});
 const state = (page, pick) => expect.poll(async () => pick(await sample(page)), {timeout: 10_000});
 
-/**
- * Press a UiButton that an earlier click enables. A UiButton applies its click only after an 80 ms
- * tween, so the next button may still be disabled; a disabled button ignores the press and does
- * not count it in data-presses. Press until one is counted. A button that has gone was pressed.
- */
-async function pressWhenEnabled(page, action) {
-    await expect(async () => {
-        const buttons = byAction(page, action);
-        if (await buttons.count()) await clickAction(page, action);
-        expect(await buttons.evaluateAll((nodes) => nodes.every((n) => n.dataset.presses !== '0'))).toBe(true);
-    }).toPass({timeout: 10_000});
-}
-
 async function startGame(page) {
     await page.addInitScript(() => {
         const real = Math.random.bind(Math);
@@ -80,6 +67,8 @@ test('bank exchange once per turn, then a guard dog is spent on a predator', asy
 });
 
 test('a trade offer is posted to another player and accepted on their turn', async ({page}) => {
+    const pageErrors = [];
+    page.on('pageerror', (e) => pageErrors.push(e.message));
     await startGame(page);
     await roll(page, SHEEP); // player 1: one sheep
     await endTurn(page);
@@ -91,7 +80,10 @@ test('a trade offer is posted to another player and accepted on their turn', asy
     await clickAction(page, 'trade-target-1');
     await clickAction(page, 'trade-offer-sheep');
     await clickAction(page, 'trade-want-pig');
-    await pressWhenEnabled(page, 'trade-create'); // enabled once the target's tween has run
+    // The target button applies its click after a tween, so trade-create may not be enabled yet.
+    // data-alpha is 1 only once it is: a disabled UiButton is drawn faded (see docs/TESTING.md).
+    await expect(byAction(page, 'trade-create')).toHaveAttribute('data-alpha', '1', {timeout: 10_000});
+    await clickAction(page, 'trade-create');
     await noModal(page);
     await state(page, (s) => s.pendingTrades.length).toBe(1);
     await endTurn(page);
@@ -103,4 +95,6 @@ test('a trade offer is posted to another player and accepted on their turn', asy
     await roll(page, RABBITS);
     await endTurn(page); // back to player 1, who now holds the pig
     await state(page, (s) => [s.herd.Sheep, s.herd.Pig]).toEqual([0, 1]);
+
+    expect(pageErrors).toEqual([]);
 });
