@@ -4,3 +4,7 @@ node_modules
 dist
 index.html
 .eslintrc.cjs
+.quality
+playwright-report
+test-results
+coverage

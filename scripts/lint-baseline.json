@@ -1,0 +1,12 @@
+{
+  "src/GameController.js | no-undef | 'logger' is not defined.": 1,
+  "src/GameController.js | no-unused-vars | 'color' is defined but never used.": 1,
+  "src/scenes/GameScene.js | no-unused-vars | 'index' is defined but never used.": 1,
+  "src/scenes/HowToPlay.js | no-unused-vars | 'panel' is assigned a value but never used.": 1,
+  "src/scenes/MenuScene.js | no-unused-vars | 'sliderBg' is assigned a value but never used.": 1,
+  "src/scenes/MenuScene.js | no-unused-vars | 'title' is assigned a value but never used.": 1,
+  "src/scenes/MenuScene.js | no-unused-vars | 'width' is assigned a value but never used.": 1,
+  "src/utils/DiceRoller.js | no-undef | 'logger' is not defined.": 1,
+  "tests/core/exchange.logic.test.js | no-unused-vars | 'acc' is assigned a value but never used.": 1,
+  "tests/core/exchange.logic.test.js | no-unused-vars | 'BANK_INDEX' is assigned a value but never used.": 1
+}

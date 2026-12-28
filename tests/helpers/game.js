@@ -8,9 +8,14 @@ import {body, byAction, clickAction} from './canvas.js';
 export const GAME_W = 1024;
 export const GAME_H = 768;
 
-/** Click a point given in GAME coordinates (1024x768), whatever size FIT scaled the canvas to. */
-export async function clickGamePoint(page, gx, gy) {
-    const box = await page.locator('canvas').first().boundingBox();
+const canvasBox = (page) => page.locator('canvas').first().boundingBox();
+
+/**
+ * Click a point given in GAME coordinates (1024x768), whatever size FIT scaled the canvas to.
+ * Pass `box` when clicking repeatedly: measuring the canvas waits on rendered frames.
+ */
+export async function clickGamePoint(page, gx, gy, box) {
+    box ??= await canvasBox(page);
     const s = box.width / GAME_W;
     await page.mouse.click(box.x + gx * s, box.y + gy * s);
 }
@@ -45,10 +50,12 @@ export async function clickThrough(page, action, within, {cols = 4, rows = 3} = 
     const y0 = Math.max(a.hit.y, w.hit.y), y1 = Math.min(a.hit.y + a.hit.h, w.hit.y + w.hit.h);
     if (x1 - x0 < 4 || y1 - y0 < 4) return 0;
 
+    // The canvas does not move while a modal is open, so measure it once.
+    const box = await canvasBox(page);
     let n = 0;
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-            await clickGamePoint(page, x0 + ((c + 0.5) / cols) * (x1 - x0), y0 + ((r + 0.5) / rows) * (y1 - y0));
+            await clickGamePoint(page, x0 + ((c + 0.5) / cols) * (x1 - x0), y0 + ((r + 0.5) / rows) * (y1 - y0), box);
             n++;
         }
     }
