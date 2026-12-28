@@ -1,6 +1,9 @@
 
 # Beast Bazaar
 
+> **SHELVED – INDEFINITELY** (28 December 2026). A deliberate prioritisation decision, not a technical failure.
+> See [docs/STATUS.md](docs/STATUS.md) for the state of the work and how to resume it.
+
 **Beast Bazaar** is a local multiplayer, turn-based strategy game inspired by classic animal-breeding board games.
 
 The project serves as both a playable game and a **proof of concept for clean game architecture**, separating core game logic from presentation and input handling.

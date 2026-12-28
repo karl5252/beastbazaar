@@ -1,6 +1,10 @@
 # TASK003: test infrastructure recovery
 
-Saved 27 December 2026, updated 28 December. **Status: accepted. Goes to `master` by pull request; merging needs separate approval.**
+Saved 27 December 2026, updated 28 December. **Status: completed and closed on 28 December 2026.**
+
+Merged into `master` by pull request #8 (merge commit `6b814e0`). `npm run verify` passed on clean `master` and the report
+counts as release evidence. A copy of the release archive `1.5.9.zip` is kept outside the repository in
+`../superfarmer-releases/`; the original is still in `dist/`. Sections below record the state while the task was open.
 
 ## 1. Where things stand
 
