@@ -48,6 +48,13 @@ if (bumpKind) {
     semver = bumpSemver(semver, bumpKind)
     pkg.version = semver
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+
+    // The lockfile repeats the project version; keep it in step.
+    const lockPath = path.join(root, 'package-lock.json')
+    const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+    lock.version = semver
+    if (lock.packages?.['']) lock.packages[''].version = semver
+    fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n')
 }
 
 /* --------- compose version string --------- */
