@@ -22,6 +22,11 @@ reports to the commit, document acceptance criteria, and select coverage by risk
 | ESLint did not run | `.eslintrc.cjs` used `globals` without requiring it. |
 | Version drift in the lockfile | `scripts/version-bump.mjs` updated `package.json` only. |
 
+**Found after the first commit (28 December).** `npm run verify` on the clean commit `34c4cb9` failed in the new trade
+flow test: `trade-create` was pressed 70 ms after the target player, before the target's 80 ms tween had enabled it. The
+test failed 11 of 12 repeats. It now presses until the press is counted: 12 of 12 repeats passed, then the whole browser
+suite three times (33 of 33). The earlier passing runs in section 5 did not expose this race.
+
 ## 4. What changed
 
 | Area | Files |

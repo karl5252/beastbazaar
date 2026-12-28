@@ -51,6 +51,13 @@ The smoke test does not switch WebGL off, but in this mode it runs on software W
 The game uses `Phaser.AUTO` and the test does not assert which renderer started, so where WebGL is unavailable it
 falls back to Canvas and still passes. Use a GPU run for anything that depends on rendering.
 
+## Buttons that apply a click late
+
+A `UiButton` runs its `onClick` after an 80 ms tween. Animal tiles and the close button act at once. A test can
+therefore click a button that the previous click has not enabled yet, and the press is silently ignored. Wait for a
+visible result of each `UiButton` click before the next step. Where there is none, press until the next button counts
+the press in `data-presses`, as `pressWhenEnabled` in `game-flows.spec.js` does.
+
 ## Canvas geometry in tests
 
 Tests aim at the game in its own 1024x768 coordinates. `clickGamePoint` converts them using the canvas position and
